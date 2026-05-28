@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Contact List Manager</title>
+  <!-- Bootstrap 5 CSS loaded via CDN-->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
+</head>
+<body class="bg-light">
+
+  <!-- #app Vue mount point. Everything inside this div is controlled by Vue app.js -->
+  <div id="app" class="container py-4" style="max-width: 720px;">
+
+    <h1 class="mb-4">Contact List</h1>
+
+    <!-- Shown only when contacts.json fails to load (v-if hides it when loadError is empty) -->
+    <div v-if="loadError" class="alert alert-danger">{{ loadError }}</div>
+
+    <!-- CONTACT TABLE -->
+    <div class="card mb-4">
+      <div class="card-body p-0">
+        <!-- Renders the table only when there is at least one contact. -->
+        <table v-if="contacts.length > 0" class="table table-striped table-hover mb-0">
+          <thead class="table-dark">
+            <tr>
+              <th>Name</th>
+              <th>Email</th>
+              <th>Phone Number</th>
+            </tr>
+          </thead>
+          <tbody>
+            <!-- Loops over the contacts array and renders one row per contact. -->
+            <tr v-for="contact in contacts" :key="contact.name">
+              <td>{{ contact.name }}</td>
+              <td>{{ contact.email }}</td>
+              <td>{{ contact.phoneNumber }}</td>
+            </tr>
+          </tbody>
+        </table>
+        <!-- Renders "No contacts" message when the list is empty. -->
+        <p v-else class="text-muted p-3 mb-0">No contacts found.</p>
+      </div>
+    </div>
+
+    <!-- ADD CONTACT FORM -->
+    <div class="card mb-4">
+      <div class="card-header fw-semibold">Add Contact</div>
+      <div class="card-body">
+
+        <!-- 
+          @submit.prevent: listens for the form submit event and calls addContact() 
+          and prevents the normal behaviour of the browser to reload the page at the same time. 
+        -->
+        <form @submit.prevent="addContact()">
+
+          <div class="mb-3">
+            <label for="name" class="form-label">Name</label>
+            <!--
+              v-model: two-way binding — keeps the input value in sync with newContact.name.
+              :class: adds Bootstrap's 'is-invalid' class when there is a validation error,
+              which turns the input border red.
+            -->
+            <input id="name" type="text" class="form-control"
+              :class="{ 'is-invalid': formErrors.name }"
+              v-model="newContact.name"
+              placeholder="John Smith" />
+            <!-- Shows the validation error message below the input when present -->
+            <div v-if="formErrors.name" class="invalid-feedback">{{ formErrors.name }}</div>
+          </div>
+
+          <div class="mb-3">
+            <label for="email" class="form-label">Email</label>
+            <!--
+              v-model: two-way binding — keeps the input value in sync with newContact.email.
+              :class: adds Bootstrap's 'is-invalid' class when there is a validation error,
+              which turns the input border red.
+            -->
+            <input id="email" type="text" class="form-control" 
+              :class="{ 'is-invalid': formErrors.email }"
+              v-model="newContact.email"
+              placeholder="john.smith@domain.com" />
+            <!-- Shows the validation error message below the input when present -->  
+            <div v-if="formErrors.email" class="invalid-feedback">{{ formErrors.email }}</div>
+          </div>
+
+          <div class="mb-3">
+            <label for="phoneNumber" class="form-label">Phone Number</label>
+            <!--
+              v-model: two-way binding — keeps the input value in sync with newContact.phoneNumber.
+              :class: adds Bootstrap's 'is-invalid' class when there is a validation error,
+              which turns the input border red.
+            -->
+            <input id="phoneNumber" type="text" class="form-control"
+              :class="{ 'is-invalid': formErrors.phoneNumber }"
+              v-model="newContact.phoneNumber"
+              placeholder="+32 494 550100" />
+            <!-- Shows the validation error message below the input when present -->
+            <div v-if="formErrors.phoneNumber" class="invalid-feedback">{{ formErrors.phoneNumber }}</div>
+          </div>
+
+          <button type="submit" class="btn btn-primary">Add Contact</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- REMOVE CONTACT FORM -->
+    <div class="card">
+      <div class="card-header fw-semibold">Remove Contact</div>
+      <div class="card-body">
+        <!-- Place input and button side by side using input-group class -->
+        <div class="input-group">
+          <!-- Bind the input to contactNameToRemove in app.js -->
+          <input type="text" class="form-control"
+            :class="{ 'is-invalid': removeError }"
+            v-model="contactNameToRemove"
+            placeholder="Enter exact contact name" />
+          <!-- Call removeContact() when the button is clicked. -->
+          <button class="btn btn-danger" @click="removeContact()">Remove</button>
+          <!-- Shows error message when removeError is set -->
+          <div v-if="removeError" class="invalid-feedback">{{ removeError }}</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Loads Vue 3 via CDN -->
+  <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+  <!-- Loads the Vue app logic -->
+  <script src="app.js"></script>
+
+</body>
+</html>
